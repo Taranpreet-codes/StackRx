@@ -1,42 +1,13 @@
 import uuid
 
-from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
-from app.models import Country, Event, Feedback, Product
+from app.models import Country, Event, Product
 from app.providers.base import PriceProvider
 from app.schemas import ConfidenceOut, OfferOut, QuotesResponse
-
-
-def _load_confidence_map(
-    db: Session, price_ids: list[int]
-) -> dict[int, ConfidenceOut]:
-    if not price_ids:
-        return {}
-
-    stmt = (
-        select(
-            Feedback.price_id,
-            func.count(Feedback.id),
-            func.sum(case((Feedback.worked.is_(True), 1), else_=0)),
-            func.sum(case((Feedback.is_sample.is_(True), 1), else_=0)),
-        )
-        .where(Feedback.price_id.in_(price_ids))
-        .group_by(Feedback.price_id)
-    )
-    result: dict[int, ConfidenceOut] = {}
-    for price_id, total_reports, worked_count, sample_count in db.execute(stmt).all():
-        reports = int(total_reports or 0)
-        worked = int(worked_count or 0)
-        is_sample = int(sample_count or 0) > 0
-        success_rate = round(worked / reports, 4) if reports >= 5 else None
-        result[price_id] = ConfidenceOut(
-            reports=reports,
-            success_rate=success_rate,
-            is_sample=is_sample,
-        )
-    return result
+from app.services.confidence import get_confidence_map
+from app.services.optimizer import get_suggestions
 
 
 def get_quotes(
@@ -48,7 +19,7 @@ def get_quotes(
     postal_code: str,
     session_id: uuid.UUID,
 ) -> QuotesResponse:
-    """Fetch, sort, and return price offers while recording search funnel events."""
+    """Fetch, sort, and return price offers + suggestions while recording search funnel events."""
     if quantity <= 0:
         raise ApiError(422, "INVALID_QUANTITY", "Quantity must be greater than 0.")
 
@@ -69,7 +40,7 @@ def get_quotes(
         postal_code=clean_postal,
     )
 
-    confidence_map = _load_confidence_map(db, [o.price_id for o in raw_offers])
+    confidence_map = get_confidence_map(db, [o.price_id for o in raw_offers])
     offers = [
         OfferOut(
             price_id=o.price_id,
@@ -97,6 +68,15 @@ def get_quotes(
         )
     )
 
+    suggestions = get_suggestions(
+        db,
+        provider=provider,
+        product=product,
+        quantity=quantity,
+        postal_code=clean_postal,
+        offers=offers,
+    )
+
     db.add(
         Event(
             session_id=session_id,
@@ -117,5 +97,5 @@ def get_quotes(
     return QuotesResponse(
         currency=country.currency,
         offers=offers,
-        suggestions=[],
+        suggestions=suggestions,
     )
