@@ -93,11 +93,14 @@ def test_quantity_savings_five_percent_boundary(
     assert sugs_exact[0]["type"] == "quantity"
     assert sugs_exact[0]["quantity"] == 90
     assert sugs_exact[0]["savings_minor"] == 150
-    assert "Needs a 90-day prescription. Ask your doctor." in sugs_exact[0]["message"]
+    assert (
+        sugs_exact[0]["message"]
+        == "90 tablets may cost less than buying 30 three times. Needs a prescription for this quantity. Ask your doctor."
+    )
 
-    # Above 5%: savings = 151 (S90 = 2849) -> shown
+    # Above 5% with capsule form -> uses "capsules"
     above, _ = _setup_custom_drug(
-        db_session, tag="above5", postal_code="91003", s30=1000, s90=2849
+        db_session, tag="above5", postal_code="91003", s30=1000, s90=2849, form="capsule"
     )
     resp_above = client.get(
         "/api/v1/quotes",
@@ -108,6 +111,10 @@ def test_quantity_savings_five_percent_boundary(
     sugs_above = resp_above.json()["suggestions"]
     assert len(sugs_above) == 1
     assert sugs_above[0]["savings_minor"] == 151
+    assert (
+        sugs_above[0]["message"]
+        == "90 capsules may cost less than buying 30 three times. Needs a prescription for this quantity. Ask your doctor."
+    )
 
     # Selecting 90 does not show quantity suggestion
     resp_90 = client.get(

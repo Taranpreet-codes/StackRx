@@ -33,7 +33,7 @@ Target: search to card in 4 taps or fewer after typing.
 
 ## 5. Business rules
 - Sort by total price, lowest first. Ties: higher success rate, then pharmacy name.
-- **Quantity suggestion:** compare 3 x the 30-day price with the 90-day price at any pharmacy in the results. Show if it saves at least 5%. Add: "Needs a 90-day prescription. Ask your doctor."
+- **Quantity suggestion:** compare 3 x the 30-count price with the 90-count price at any pharmacy in the results. Show if it saves at least 5%. Add: "90 tablets may cost less than buying 30 three times. Needs a prescription for this quantity. Ask your doctor." (or "capsules" for capsules).
 - **Generic suggestion:** only for the same ingredient, strength and form. Add: "Ask your doctor or pharmacist whether you can switch."
 - **Badge:** fewer than 5 reports shows "Not enough reports". Otherwise success rate = successful / all reports.
 - Sample reports seeded for the demo are labelled "Sample data" and stored with `is_sample = true`.

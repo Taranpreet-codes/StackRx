@@ -79,6 +79,7 @@ def get_suggestions(
             three_x_30 = 3 * s30
             savings = three_x_30 - s90
             if savings > 0 and savings * 20 >= three_x_30:
+                unit = "capsules" if product.form == "capsule" else "tablets"
                 suggestions.append(
                     SuggestionOut(
                         type="quantity",
@@ -86,8 +87,8 @@ def get_suggestions(
                         quantity=90,
                         savings_minor=savings,
                         message=(
-                            "A 90-day supply may save money vs 3 × 30-day fills. "
-                            "Needs a 90-day prescription. Ask your doctor."
+                            f"90 {unit} may cost less than buying 30 three times. "
+                            "Needs a prescription for this quantity. Ask your doctor."
                         ),
                     )
                 )
