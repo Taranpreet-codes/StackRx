@@ -115,3 +115,17 @@ class EventIn(BaseModel):
     name: str
     card_id: uuid.UUID | None = None
 
+
+class FeedbackIn(BaseModel):
+    worked: bool
+    paid_minor: int | None = None
+
+
+class FunnelStepOut(BaseModel):
+    name: str
+    unique_sessions: int
+
+
+class FunnelResponse(BaseModel):
+    steps: list[FunnelStepOut]
+

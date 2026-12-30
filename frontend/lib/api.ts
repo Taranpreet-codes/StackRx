@@ -81,6 +81,15 @@ export interface PriceSlip {
 
 export type CardData = DiscountCard | PriceSlip;
 
+export interface FunnelStep {
+  name: string;
+  unique_sessions: number;
+}
+
+export interface FunnelResponse {
+  steps: FunnelStep[];
+}
+
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const sessionId = getSessionId();
   const headers = new Headers(init?.headers);

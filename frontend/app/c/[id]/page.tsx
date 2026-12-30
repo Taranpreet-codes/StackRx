@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { DemoBanner } from "@/components/DemoBadge";
+import { FeedbackForm } from "@/components/FeedbackForm";
 import { PharmacyCard } from "@/components/PharmacyCard";
 import { apiFetch, CardData } from "@/lib/api";
 
@@ -76,7 +77,10 @@ export default function CardPage() {
         )}
 
         {!loading && !error && card && (
-          <PharmacyCard cardId={cardId} card={card} />
+          <>
+            <PharmacyCard cardId={cardId} card={card} />
+            <FeedbackForm cardId={cardId} currency={card.currency} />
+          </>
         )}
       </main>
     </div>

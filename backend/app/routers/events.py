@@ -1,15 +1,16 @@
 import uuid
 
 from fastapi import APIRouter, Depends, Header, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.errors import ApiError
 from app.models import Card, Event, Price, Product
-from app.schemas import EventIn
+from app.schemas import EventIn, FunnelResponse, FunnelStepOut
 
 router = APIRouter(tags=["events"])
+_FUNNEL_STEPS = ("search", "price_found", "card_view", "pickup_confirm")
 
 
 @router.post("/events", status_code=status.HTTP_202_ACCEPTED)
@@ -61,3 +62,20 @@ def record_event(
         db.commit()
 
     return {"status": "accepted"}
+
+
+@router.get("/analytics/funnel", response_model=FunnelResponse)
+def get_funnel(db: Session = Depends(get_db)) -> FunnelResponse:
+    """Return unique session counts for each funnel step."""
+    rows = db.execute(
+        select(Event.name, func.count(func.distinct(Event.session_id))).group_by(
+            Event.name
+        )
+    ).all()
+    counts = {name: int(cnt) for name, cnt in rows}
+    return FunnelResponse(
+        steps=[
+            FunnelStepOut(name=step, unique_sessions=counts.get(step, 0))
+            for step in _FUNNEL_STEPS
+        ]
+    )
