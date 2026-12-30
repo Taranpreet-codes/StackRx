@@ -1,3 +1,6 @@
+import uuid
+from typing import Literal, Union
+
 from pydantic import BaseModel
 
 
@@ -65,5 +68,50 @@ class SuggestionOut(BaseModel):
 
 class QuotesResponse(BaseModel):
     currency: str
+    medicine: str
     offers: list[OfferOut]
     suggestions: list[SuggestionOut]
+
+
+class CardCreateIn(BaseModel):
+    price_id: int
+
+
+class CardCreateOut(BaseModel):
+    card_id: uuid.UUID
+
+
+class DiscountCardOut(BaseModel):
+    type: Literal["discount_card"]
+    medicine: str
+    quantity: int
+    pharmacy: str
+    amount_minor: int
+    currency: str
+    bin: str
+    pcn: str
+    group: str
+    member_id: str
+    script: str
+    demo: bool
+
+
+class PriceSlipOut(BaseModel):
+    type: Literal["price_slip"]
+    medicine: str
+    quantity: int
+    pharmacy: str
+    amount_minor: int
+    currency: str
+    reference_code: str
+    script: str
+    demo: bool
+
+
+CardOut = Union[DiscountCardOut, PriceSlipOut]
+
+
+class EventIn(BaseModel):
+    name: str
+    card_id: uuid.UUID | None = None
+

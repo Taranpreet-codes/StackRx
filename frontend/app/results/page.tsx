@@ -16,11 +16,12 @@ function ResultsContent() {
   const quantity = Number(searchParams.get("quantity") || "30");
   const postalCode = searchParams.get("postal_code") || "";
   const country = searchParams.get("country") || "US";
-  const medicineName = searchParams.get("name") || "Selected medicine";
-
+  const fallbackName = searchParams.get("name") || "Selected medicine";
   const [data, setData] = useState<QuotesResponse | null>(null);
+  const medicineName = data?.medicine || fallbackName;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [creatingCard, setCreatingCard] = useState(false);
 
   useEffect(() => {
     if (!productId || !postalCode) {
@@ -63,9 +64,27 @@ function ResultsContent() {
       quantity: String(nextQuantity),
       postal_code: postalCode,
       country,
-      name: medicineName,
     });
+    if (nextProductId === productId && data?.medicine) {
+      params.set("name", data.medicine);
+    }
     router.push(`/results?${params.toString()}`);
+  }
+
+  async function handleGetCard(priceId: number) {
+    if (creatingCard) return;
+    setCreatingCard(true);
+    setError(null);
+    try {
+      const res = await apiFetch<{ card_id: string }>("/cards", {
+        method: "POST",
+        body: JSON.stringify({ price_id: priceId }),
+      });
+      router.push(`/c/${res.card_id}`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to create card.");
+      setCreatingCard(false);
+    }
   }
 
   return (
@@ -127,7 +146,12 @@ function ResultsContent() {
             selectedQuantity={quantity}
             onApplySuggestion={(pid, qty) => navigateTo(pid, qty)}
           />
-          <OfferList offers={data.offers} currency={data.currency} />
+          <OfferList
+            offers={data.offers}
+            currency={data.currency}
+            cardActionReady={!creatingCard}
+            onGetCard={handleGetCard}
+          />
         </>
       )}
     </main>

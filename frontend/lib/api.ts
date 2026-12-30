@@ -47,9 +47,39 @@ export interface Suggestion {
 
 export interface QuotesResponse {
   currency: string;
+  medicine: string;
   offers: Offer[];
   suggestions: Suggestion[];
 }
+
+export interface DiscountCard {
+  type: "discount_card";
+  medicine: string;
+  quantity: number;
+  pharmacy: string;
+  amount_minor: number;
+  currency: string;
+  bin: string;
+  pcn: string;
+  group: string;
+  member_id: string;
+  script: string;
+  demo: boolean;
+}
+
+export interface PriceSlip {
+  type: "price_slip";
+  medicine: string;
+  quantity: number;
+  pharmacy: string;
+  amount_minor: number;
+  currency: string;
+  reference_code: string;
+  script: string;
+  demo: boolean;
+}
+
+export type CardData = DiscountCard | PriceSlip;
 
 export async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const sessionId = getSessionId();

@@ -3,11 +3,27 @@ import uuid
 from sqlalchemy.orm import Session
 
 from app.errors import ApiError
-from app.models import Country, Event, Product
+from app.models import Country, Event, Ingredient, Product
 from app.providers.base import PriceProvider
 from app.schemas import ConfidenceOut, OfferOut, QuotesResponse
 from app.services.confidence import get_confidence_map
 from app.services.optimizer import get_suggestions
+
+
+def format_medicine_label(
+    product_name: str,
+    ingredient_name: str,
+    is_generic: bool,
+    strength: str,
+    form: str,
+) -> str:
+    """Format product as 'atorvastatin (generic) ...' or 'Lipitor (atorvastatin) ...'."""
+    label = (
+        f"{product_name} (generic)"
+        if is_generic
+        else f"{product_name} ({ingredient_name})"
+    )
+    return f"{label} {strength} {form}"
 
 
 def get_quotes(
@@ -94,8 +110,19 @@ def get_quotes(
         )
     db.commit()
 
+    ingredient = db.get(Ingredient, product.ingredient_id)
+    ingredient_name = ingredient.name if ingredient else product.name
+    medicine_label = format_medicine_label(
+        product.name,
+        ingredient_name,
+        product.is_generic,
+        product.strength,
+        product.form,
+    )
+
     return QuotesResponse(
         currency=country.currency,
+        medicine=medicine_label,
         offers=offers,
         suggestions=suggestions,
     )

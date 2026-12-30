@@ -44,13 +44,23 @@ export function DrugOptions({
     }
   }
 
+  function formatOptionLabel(opt: (typeof item.options)[number]) {
+    const base = opt.is_generic
+      ? `${opt.name} (generic)`
+      : `${opt.name} (${item.ingredient})`;
+    return `${base} — ${opt.strength} ${opt.form}`;
+  }
+
   function handleSeePrices() {
+    const label = currentOption.is_generic
+      ? `${currentOption.name} (generic)`
+      : `${currentOption.name} (${item.ingredient})`;
     const params = new URLSearchParams({
       product_id: String(currentOption.product_id),
       quantity: String(quantity),
       postal_code: postalCode.trim(),
       country: countryCode,
-      name: `${currentOption.name} ${currentOption.strength} ${currentOption.form}`,
+      name: `${label} ${currentOption.strength} ${currentOption.form}`,
     });
     router.push(`/results?${params.toString()}`);
   }
@@ -90,8 +100,7 @@ export function DrugOptions({
         >
           {item.options.map((opt) => (
             <option key={opt.product_id} value={opt.product_id}>
-              {opt.name} ({opt.is_generic ? "Generic" : "Brand"}) —{" "}
-              {opt.strength} {opt.form}
+              {formatOptionLabel(opt)}
             </option>
           ))}
         </select>

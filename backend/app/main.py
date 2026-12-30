@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.errors import ApiError
-from app.routers import drugs, quotes
+from app.routers import cards, drugs, events, quotes
 
 app = FastAPI(title="StackRx API", version="0.1.0")
 
@@ -44,3 +44,5 @@ def health() -> dict[str, str]:
 
 app.include_router(drugs.router, prefix="/api/v1")
 app.include_router(quotes.router, prefix="/api/v1")
+app.include_router(cards.router, prefix="/api/v1")
+app.include_router(events.router, prefix="/api/v1")

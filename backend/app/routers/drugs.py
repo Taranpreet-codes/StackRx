@@ -92,6 +92,15 @@ def search_drugs(
             )
             .order_by(Product.is_generic, Product.name, Product.strength, Product.form)
         ).all()
+        # Put the product matching matched_name first so brand searches preselect the brand
+        products = sorted(
+            products,
+            key=lambda p: (
+                0 if p.name.lower() == matched_name.lower() else 1,
+                p.is_generic,
+                p.name,
+            ),
+        )
 
         product_ids = [p.id for p in products]
         qty_rows = db.execute(
